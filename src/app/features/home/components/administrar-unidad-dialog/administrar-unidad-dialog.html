@@ -1,0 +1,227 @@
+<div class="backdrop" (click)="close()">
+  <div
+    class="window"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="unidad-window-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="title-bar">
+      <span id="unidad-window-title" class="title-text">Unidad Administrativa</span>
+      <button type="button" class="title-close" aria-label="Cerrar" (click)="close()">
+        ×
+      </button>
+    </div>
+
+    <div class="banner-bar">
+      <h2>UNIDAD ADMINISTRATIVA</h2>
+    </div>
+
+    @if (formMode(); as mode) {
+      <form class="entry-body" (ngSubmit)="guardarForm()">
+        @if (errorMsg(); as err) {
+          <div class="alert-error">{{ err }}</div>
+        }
+
+        <div class="entry-panel">
+          <div class="entry-row">
+            <label for="txt-unidad">Unidad Administrativa:</label>
+            <input
+              id="txt-unidad"
+              type="text"
+              class="input-unidad"
+              name="unidad"
+              maxlength="5"
+              [(ngModel)]="formData.unidad"
+              required
+            />
+          </div>
+
+          <div class="entry-row">
+            <label for="txt-ciudad">Ciudad:</label>
+            <input
+              id="txt-ciudad"
+              type="text"
+              class="input-ciudad"
+              name="ciudad"
+              maxlength="20"
+              [(ngModel)]="formData.ciudad"
+              required
+            />
+          </div>
+
+          <div class="entry-row entry-row--top">
+            <label for="txt-descrip">Descripción:</label>
+            <textarea
+              id="txt-descrip"
+              class="input-descrip"
+              name="descrip"
+              rows="4"
+              maxlength="120"
+              [(ngModel)]="formData.descrip"
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="entry-footer-box">
+          <button type="submit" class="action-btn is-primary-focus" [disabled]="saving()">
+            {{ saving() ? 'Grabando...' : 'Grabar' }}
+          </button>
+          <button type="button" class="action-btn" (click)="cancelForm()">
+            <u>S</u>alir
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="window-body">
+        @if (errorMsg(); as err) {
+          <div class="alert-error">{{ err }}</div>
+        }
+
+        @if (loading()) {
+          <div class="status-note">Cargando unidades...</div>
+        }
+
+        <div class="grid-wrapper">
+          <table class="unidad-table">
+            <thead>
+              <tr>
+                <th class="col-unidad">UNIDAD</th>
+                <th class="col-descripcion">DESCRIPCION</th>
+                <th class="col-ciudad">CIUDAD</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of unidades(); track item.id) {
+                <tr
+                  [class.selected]="selectedId() === item.id"
+                  (click)="selectRow(item.id)"
+                  (dblclick)="selectRow(item.id); onSeleccionar()"
+                >
+                  <td>{{ item.unidad }}</td>
+                  <td>{{ item.descrip }}</td>
+                  <td>{{ item.ciudad }}</td>
+                </tr>
+              }
+
+              @for (_ of emptyRows; track $index) {
+                <tr class="empty-row">
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions-box">
+          <button type="button" class="action-btn is-primary-focus" (click)="onNuevo()">
+            Nuevo
+          </button>
+          <button
+            type="button"
+            class="action-btn"
+            [disabled]="loading()"
+            (click)="onEditar()"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="action-btn"
+            [disabled]="loading()"
+            (click)="onEliminar()"
+          >
+            Eliminar
+          </button>
+          <button
+            type="button"
+            class="action-btn"
+            [disabled]="loading()"
+            (click)="onSeleccionar()"
+          >
+            Seleccionar
+          </button>
+          <button type="button" class="action-btn" (click)="close()">
+            Salir
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (alertDialog(); as alert) {
+  <div class="vsiaf-alert-backdrop">
+    <div class="vsiaf-alert-box" role="alertdialog" aria-modal="true" aria-labelledby="vsiafAlertTitle">
+      <div class="vsiaf-alert-header">
+        <span id="vsiafAlertTitle">VSIAF</span>
+        <button
+          type="button"
+          class="vsiaf-alert-close"
+          aria-label="Cerrar"
+          (click)="cerrarAlerta()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="vsiaf-alert-body">
+        <span
+          class="vsiaf-alert-icon"
+          [class.vsiaf-alert-icon--error]="alert.type === 'error'"
+          [class.vsiaf-alert-icon--info]="alert.type === 'info'"
+          aria-hidden="true"
+        >
+          {{ alert.type === 'info' ? 'i' : '✕' }}
+        </span>
+        <p class="vsiaf-alert-text">{{ alert.message }}</p>
+      </div>
+
+      <div class="vsiaf-alert-footer">
+        <button type="button" class="vsiaf-alert-btn" (click)="cerrarAlerta()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmDelete(); as item) {
+  <div class="vsiaf-alert-backdrop">
+    <div
+      class="vsiaf-alert-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="vsiafConfirmTitle"
+    >
+      <div class="vsiaf-alert-header">
+        <span id="vsiafConfirmTitle">VSIAF</span>
+        <button
+          type="button"
+          class="vsiaf-alert-close"
+          aria-label="Cerrar"
+          (click)="cancelarEliminacion()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="vsiaf-alert-body">
+        <span class="vsiaf-alert-icon vsiaf-alert-icon--question" aria-hidden="true">?</span>
+        <p class="vsiaf-alert-text">Esta seguro de eliminar esta unidad administrativa?</p>
+      </div>
+
+      <div class="vsiaf-alert-footer">
+        <button type="button" class="vsiaf-alert-btn" (click)="confirmarEliminacion()">
+          Aceptar
+        </button>
+        <button type="button" class="vsiaf-alert-btn" (click)="cancelarEliminacion()">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+}

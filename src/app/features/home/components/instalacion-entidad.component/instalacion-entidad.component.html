@@ -1,0 +1,48 @@
+<div class="overlay">
+  <div class="window-box" role="dialog" aria-modal="true" aria-label="Instalación Entidad">
+    <div class="title-bar">
+      <span>Entidades</span>
+    </div>
+
+    <div class="banner">
+      <h2>INSTALACION ENTIDAD</h2>
+    </div>
+
+    <div class="content-card">
+      <div class="field-row">
+        <label for="entidadSelect">Entidad:</label>
+        <select
+          id="entidadSelect"
+          [ngModel]="seleccionada()"
+          (ngModelChange)="onCambioEntidad($event)"
+        >
+          <option [ngValue]="null"></option>
+          @for (item of entidades(); track item.id) {
+            <option [ngValue]="item">
+              {{ item.codigo ?? item.id }} &nbsp; {{ item.descEnt ?? item.nombre ?? item.descrip }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="siglaInput">Sigla:</label>
+        <input id="siglaInput" type="text" [value]="sigla()" readonly />
+      </div>
+
+      <div class="field-row">
+        <label for="institucionInput">Institución:</label>
+        <input id="institucionInput" type="text" [value]="institucion()" readonly />
+      </div>
+
+      @if (errorMsg(); as err) {
+        <div class="error-msg">{{ err }}</div>
+      }
+
+      <div class="button-bar">
+        <button type="button" class="win-btn" (click)="onOk()">OK</button>
+        <button type="button" class="win-btn" (click)="onSalir()">Salir</button>
+      </div>
+    </div>
+  </div>
+</div>
